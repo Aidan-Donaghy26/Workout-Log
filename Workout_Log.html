@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout Manager Log</title>
+    <style>
+        /* ---------- whole page ---------- */
+        body {
+            background-color: #111111;
+            color: white;
+            font-family: Arial, sans-serif;
+            margin: 0px;
+        }
+
+        /* ---------- header ---------- */
+        /* sticky: the header stays at the top when you scroll */
+        header {
+            position: sticky;
+            top: 0px;
+            background-color: black;
+            border-bottom: 2px solid #22c55e;
+            text-align: center;
+            padding: 10px;
+        }
+
+        h1 {
+            color: #22c55e;
+            margin: 5px;
+        }
+
+        header p {
+            margin: 5px;
+        }
+
+        /* ---------- main ---------- */
+        /* flexbox: the four sections stack in a column with space between them */
+        main {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 800px;
+            margin: 15px auto;
+            padding: 0px 15px;
+        }
+
+        section {
+            background-color: #1c1c1c;
+            padding: 15px;
+        }
+
+        h2 {
+            color: white;
+            margin-top: 0px;
+        }
+
+        /* ---------- forms ---------- */
+        /* small screens: the form boxes are stacked in one column */
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .box {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 10px;
+        }
+
+        label {
+            margin-bottom: 5px;
+        }
+
+        input {
+            background-color: #2a2a2a;
+            color: white;
+            border: none;
+            padding: 8px;
+            font-size: 16px;
+        }
+
+        /* no glow or outline when you click in a box to type */
+        input:focus {
+            outline: none;
+        }
+
+        /* the grey hint text inside the boxes */
+        input::placeholder {
+            color: #a8a8a8;
+        }
+
+        /* ---------- buttons ---------- */
+        /* every button: black background, green text, green outline, square corners */
+        button {
+            background-color: black;
+            color: #22c55e;
+            border: 1px solid #22c55e;
+            padding: 8px 16px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* flexbox: puts the two buttons side by side */
+        .buttons {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        /* ---------- progress ---------- */
+        /* each line of progress is a paragraph that JavaScript creates */
+        #progress p {
+            color: #22c55e;
+            font-size: 20px;
+            margin: 0px 0px 10px 0px;
+        }
+
+        /* feedback messages (green = worked, white = problem) */
+        .message {
+            margin: 10px 0px 0px 0px;
+        }
+
+        .message:empty {
+            display: none;
+        }
+
+        .good {
+            color: #22c55e;
+        }
+
+        .bad {
+            color: white;
+        }
+
+        /* ---------- table ---------- */
+        /* the table scrolls sideways inside its box on a small phone */
+        .table-box {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        caption {
+            text-align: left;
+            margin-bottom: 10px;
+        }
+
+        th {
+            color: #22c55e;
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid #444444;
+        }
+
+        td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid #444444;
+        }
+
+        /* the Edit and Delete buttons inside the table are a little smaller */
+        td button {
+            padding: 4px 10px;
+            font-size: 14px;
+            margin-right: 5px;
+        }
+
+        /* ---------- footer ---------- */
+        footer {
+            text-align: center;
+            padding: 15px;
+        }
+
+        /* ---------- MEDIA QUERY ---------- */
+        /* MEDIA QUERY: on screens 700px or wider the form boxes sit side by side in two columns */
+        @media (min-width: 700px) {
+            form {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: space-between;
+            }
+
+            .box {
+                width: 48%;
+            }
+
+            .buttons {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Page title -->
+    <header>
+        <h1>Workout Manager Log</h1>
+        <p>Track your workouts over time and see your progress.</p>
+    </header>
+
+    <main>
+
+        <!-- Add (and later edit) a workout -->
+        <section>
+            <h2 id="formHeading">Add a Workout</h2>
+
+            <form id="workoutForm" novalidate>
+                <div class="box">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" required>
+                </div>
+
+                <div class="box">
+                    <label for="exercise">Exercise</label>
+                    <input type="text" id="exercise" placeholder="Ex. Bench Press" maxlength="40" required>
+                </div>
+
+                <div class="box">
+                    <label for="sets">Sets</label>
+                    <input type="number" id="sets" placeholder="Ex. 3" min="1" max="20" step="1" required>
+                </div>
+
+                <div class="box">
+                    <label for="reps">Reps per set</label>
+                    <input type="number" id="reps" placeholder="Ex. 8" min="1" max="100" step="1" required>
+                </div>
+
+                <div class="box">
+                    <label for="weight">Weight (lbs)</label>
+                    <input type="number" id="weight" placeholder="Ex. 135" min="0" max="1500" step="0.5" required>
+                </div>
+
+                <div class="buttons">
+                    <button type="submit" id="saveBtn">Add Workout</button>
+                    <button type="reset" id="clearBtn">Clear</button>
+                </div>
+            </form>
+
+            <!-- JavaScript puts confirmation and error messages here -->
+            <p id="message" class="message"></p>
+        </section>
+
+        <!-- Progress: first weight compared with the latest weight -->
+        <section>
+            <h2 id="progressHeading">Your Progress</h2>
+            <!-- JavaScript fills this in -->
+            <div id="progress"></div>
+        </section>
+
+        <!-- Search by exercise, by date, or by both -->
+        <section>
+            <h2 id="searchHeading">Search Workouts</h2>
+            <p>Fill in the exercise, the date, or both.</p>
+
+            <form id="searchForm">
+                <div class="box">
+                    <label for="searchExercise">Exercise</label>
+                    <input type="text" id="searchExercise" placeholder="Ex. Squat">
+                </div>
+
+                <div class="box">
+                    <label for="searchDate">Date</label>
+                    <input type="date" id="searchDate">
+                </div>
+
+                <div class="buttons">
+                    <button type="submit" id="searchBtn">Search</button>
+                    <button type="reset" id="clearSearchBtn">Clear</button>
+                </div>
+            </form>
+
+            <p id="searchMessage" class="message"></p>
+        </section>
+
+        <!-- Records: the most recent workouts -->
+        <section>
+            <h2 id="listHeading">Recent Workouts</h2>
+
+            <div class="table-box">
+                <table>
+                    <caption>Most recent workouts first</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Exercise</th>
+                            <th scope="col">Sets</th>
+                            <th scope="col">Reps</th>
+                            <th scope="col">Weight (lbs)</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- JavaScript builds the rows from Firebase -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Shown by JavaScript later when there are no records -->
+            <p id="emptyNote" hidden></p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Workout Manager Log</p>
+    </footer>
+
+    <!-- Firebase libraries (app + Firestore) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+    <script>
+        // ============================================================
+        // 1. FIREBASE SETUP
+        // Paste your own config from Firebase Console > Project settings
+        // > Your apps > Web app, replacing the PASTE_... values below.
+        // ============================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAwPjaOlhzM4X7nG8R43N5o2tCNjEvWzgA",
+            authDomain: "workout-log-46358.firebaseapp.com",
+            projectId: "workout-log-46358",
+            storageBucket: "workout-log-46358.firebasestorage.app",
+            messagingSenderId: "49646053480",
+            appId: "1:49646053480:web:3b8e38dcd313e39686f3dd",
+            measurementId: "G-GB2SEW1HB6"
+        };
+
+        let db = null;   // stays null until the config above is filled in
+
+        if (firebaseConfig.apiKey !== "PASTE_YOUR_API_KEY") {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            // helps Firestore connect in browsers like Safari
+            db.settings({ experimentalAutoDetectLongPolling: true });
+        }
+
+        // ============================================================
+        // 2. VARIABLES
+        // ============================================================
+        let allWorkouts = [];      // every workout loaded from Firestore (newest first)
+        let editingId = null;      // id of the workout being edited, or null when adding
+        let searchActive = false;  // true after the user presses Search
+        const RECENT_LIMIT = 10;   // how many rows to show when not searching
+
+        // Elements we use over and over
+        const workoutForm = document.getElementById("workoutForm");
+        const formHeading = document.getElementById("formHeading");
+        const saveBtn = document.getElementById("saveBtn");
+        const message = document.getElementById("message");
+
+        const searchForm = document.getElementById("searchForm");
+        const searchMessage = document.getElementById("searchMessage");
+
+        const progressBox = document.getElementById("progress");
+        const tableBody = document.getElementById("tableBody");
+        const emptyNote = document.getElementById("emptyNote");
+
+        // ============================================================
+        // 3. SMALL HELPER FUNCTIONS
+        // ============================================================
+
+        // Show a message. good = true makes it green, false makes it white.
+        function showMessage(box, text, good) {
+            box.textContent = text;
+            if (good) {
+                box.className = "message good";
+            } else {
+                box.className = "message bad";
+            }
+        }
+
+        function clearMessage(box) {
+            box.textContent = "";
+            box.className = "message";
+        }
+
+        // Today's date as yyyy-mm-dd (same format the date box uses)
+        function getToday() {
+            const now = new Date();
+            const year = now.getFullYear();
+            let month = now.getMonth() + 1;
+            let day = now.getDate();
+            if (month < 10) { month = "0" + month; }
+            if (day < 10) { day = "0" + day; }
+            return year + "-" + month + "-" + day;
+        }
+
+        // Switch the form back to "add" mode
+        function stopEditing() {
+            editingId = null;
+            formHeading.textContent = "Add a Workout";
+            saveBtn.textContent = "Add Workout";
+        }
+
+        // ============================================================
+        // 4. FORM VALIDATION
+        // Returns "" when everything is fine, or a message when it is not.
+        // ============================================================
+        function checkWorkout(date, exercise, setsText, repsText, weightText) {
+            if (date === "") {
+                return "Please choose a date.";
+            }
+            if (date > getToday()) {
+                return "The date cannot be in the future.";
+            }
+            if (exercise === "") {
+                return "Please enter an exercise name.";
+            }
+            if (exercise.length > 40) {
+                return "The exercise name must be 40 characters or less.";
+            }
+
+            if (setsText === "" || !Number.isInteger(Number(setsText)) || Number(setsText) < 1 || Number(setsText) > 20) {
+                return "Sets must be a whole number from 1 to 20.";
+            }
+            if (repsText === "" || !Number.isInteger(Number(repsText)) || Number(repsText) < 1 || Number(repsText) > 100) {
+                return "Reps must be a whole number from 1 to 100.";
+            }
+            if (weightText === "" || isNaN(Number(weightText)) || Number(weightText) < 0 || Number(weightText) > 1500) {
+                return "Weight must be a number from 0 to 1500.";
+            }
+            return "";
+        }
+
+        // ============================================================
+        // 5. LOAD (READ) WORKOUTS FROM FIRESTORE
+        // ============================================================
+        async function loadWorkouts() {
+            if (db === null) {
+                emptyNote.textContent = "Firebase is not set up yet. Paste your config into the script.";
+                emptyNote.hidden = false;
+                return;
+            }
+
+            emptyNote.textContent = "Loading workouts...";
+            emptyNote.hidden = false;
+
+            try {
+                const snapshot = await db.collection("workouts").get();
+
+                allWorkouts = [];
+                snapshot.forEach(function (doc) {
+                    const data = doc.data();
+                    allWorkouts.push({
+                        id: doc.id,
+                        date: data.date,
+                        exercise: data.exercise,
+                        sets: data.sets,
+                        reps: data.reps,
+                        weight: data.weight,
+                        createdAt: data.createdAt || 0
+                    });
+                });
+
+                // newest date first (if the dates match, the one added last goes first)
+                allWorkouts.sort(function (a, b) {
+                    if (a.date !== b.date) {
+                        return b.date.localeCompare(a.date);
+                    }
+                    return b.createdAt - a.createdAt;
+                });
+
+                showProgress();
+                showTable(getVisibleWorkouts());
+            } catch (error) {
+                console.error(error);
+                emptyNote.textContent = "Could not load workouts. Check the console and your Firestore rules.";
+                emptyNote.hidden = false;
+            }
+        }
+
+        // ============================================================
+        // 6. SEARCH / FILTER
+        // ============================================================
+        function getVisibleWorkouts() {
+            // not searching: show only the most recent ones
+            if (searchActive === false) {
+                return allWorkouts.slice(0, RECENT_LIMIT);
+            }
+
+            const exerciseText = document.getElementById("searchExercise").value.trim().toLowerCase();
+            const dateText = document.getElementById("searchDate").value;
+            const results = [];
+
+            for (let i = 0; i < allWorkouts.length; i++) {
+                const w = allWorkouts[i];
+
+                // an empty search box means "don't filter by this"
+                const exerciseMatches = exerciseText === "" || w.exercise.toLowerCase().includes(exerciseText);
+                const dateMatches = dateText === "" || w.date === dateText;
+
+                if (exerciseMatches && dateMatches) {
+                    results.push(w);
+                }
+            }
+            return results;
+        }
+
+        searchForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const exerciseText = document.getElementById("searchExercise").value.trim();
+            const dateText = document.getElementById("searchDate").value;
+
+            if (exerciseText === "" && dateText === "") {
+                showMessage(searchMessage, "Type an exercise, pick a date, or both, then press Search.", false);
+                return;
+            }
+
+            searchActive = true;
+            const results = getVisibleWorkouts();
+            showTable(results);
+            showMessage(searchMessage, "Found " + results.length + " workout(s).", true);
+        });
+
+        // The Clear button on the search form
+        searchForm.addEventListener("reset", function () {
+            searchActive = false;
+            clearMessage(searchMessage);
+            showTable(getVisibleWorkouts());
+        });
+
+        // ============================================================
+        // 7. SHOW THE TABLE (DOM manipulation)
+        // ============================================================
+        function showTable(list) {
+            tableBody.textContent = "";   // empty the table first
+
+            if (list.length === 0) {
+                if (searchActive) {
+                    emptyNote.textContent = "No workouts match your search.";
+                } else {
+                    emptyNote.textContent = "No workouts yet. Add your first one above.";
+                }
+                emptyNote.hidden = false;
+                return;
+            }
+            emptyNote.hidden = true;
+
+            for (let i = 0; i < list.length; i++) {
+                tableBody.appendChild(makeRow(list[i]));
+            }
+        }
+
+        function makeCell(text) {
+            const td = document.createElement("td");
+            td.textContent = text;   // textContent keeps typed text safe
+            return td;
+        }
+
+        function makeRow(workout) {
+            const tr = document.createElement("tr");
+
+            tr.appendChild(makeCell(workout.date));
+            tr.appendChild(makeCell(workout.exercise));
+            tr.appendChild(makeCell(workout.sets));
+            tr.appendChild(makeCell(workout.reps));
+            tr.appendChild(makeCell(workout.weight));
+
+            // Edit and Delete buttons
+            const actions = document.createElement("td");
+
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.textContent = "Edit";
+            editBtn.setAttribute("aria-label", "Edit " + workout.exercise);
+            editBtn.addEventListener("click", function () {
+                startEdit(workout);
+            });
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.setAttribute("aria-label", "Delete " + workout.exercise);
+            deleteBtn.addEventListener("click", function () {
+                deleteWorkout(workout);
+            });
+
+            actions.appendChild(editBtn);
+            actions.appendChild(deleteBtn);
+            tr.appendChild(actions);
+
+            return tr;
+        }
+
+        // ============================================================
+        // 8. PROGRESS (summary calculation)
+        // For each exercise logged at least twice, compare the
+        // starting (oldest) weight with the current (newest) weight.
+        // ============================================================
+        function showProgress() {
+            progressBox.textContent = "";
+
+            // group the workouts by exercise name
+            const groups = {};
+            for (let i = 0; i < allWorkouts.length; i++) {
+                const name = allWorkouts[i].exercise.toLowerCase();
+                if (groups[name] === undefined) {
+                    groups[name] = [];
+                }
+                groups[name].push(allWorkouts[i]);
+            }
+
+            let lines = 0;
+
+            for (const name in groups) {
+                const list = groups[name];
+                if (list.length < 2) {
+                    continue;   // need at least two entries to compare
+                }
+
+                const latest = list[0];                  // list is newest first
+                const first = list[list.length - 1];     // oldest entry
+
+                if (first.weight === 0) {
+                    continue;   // cannot work out a percent from 0
+                }
+
+                const change = ((latest.weight - first.weight) / first.weight) * 100;
+                const rounded = Math.round(Math.abs(change) * 10) / 10;
+
+                let text = "";
+                if (change > 0) {
+                    text = "Your " + name + " has increased by " + rounded + "%";
+                } else if (change < 0) {
+                    text = "Your " + name + " has decreased by " + rounded + "%";
+                } else {
+                    text = "Your " + name + " has stayed the same";
+                }
+
+                const p = document.createElement("p");
+                p.textContent = text;
+                progressBox.appendChild(p);
+                lines++;
+            }
+
+            if (lines === 0) {
+                const p = document.createElement("p");
+                p.textContent = "Log the same exercise at least twice to see your progress.";
+                progressBox.appendChild(p);
+            }
+        }
+
+        // ============================================================
+        // 9. ADD AND EDIT (CREATE / UPDATE)
+        // ============================================================
+        workoutForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const date = document.getElementById("date").value;
+            const exercise = document.getElementById("exercise").value.trim();
+            const setsText = document.getElementById("sets").value;
+            const repsText = document.getElementById("reps").value;
+            const weightText = document.getElementById("weight").value;
+
+            const problem = checkWorkout(date, exercise, setsText, repsText, weightText);
+            if (problem !== "") {
+                showMessage(message, problem, false);
+                return;
+            }
+
+            if (db === null) {
+                showMessage(message, "Firebase is not set up yet. Paste your config into the script.", false);
+                return;
+            }
+
+            // .value is always a string, so convert the numbers
+            const workout = {
+                date: date,
+                exercise: exercise,
+                sets: Number(setsText),
+                reps: Number(repsText),
+                weight: Number(weightText)
+            };
+
+            saveBtn.disabled = true;
+            let doneText = "";
+
+            try {
+                if (editingId === null) {
+                    workout.createdAt = Date.now();
+                    await db.collection("workouts").add(workout);
+                    doneText = "Workout added!";
+                } else {
+                    await db.collection("workouts").doc(editingId).update(workout);
+                    doneText = "Workout updated!";
+                }
+
+                workoutForm.reset();   // clears the boxes and switches back to add mode
+                showMessage(message, doneText, true);   // reset also clears messages, so show it after
+                await loadWorkouts();
+            } catch (error) {
+                console.error(error);
+                showMessage(message, "Could not save the workout. Check your Firestore rules.", false);
+            }
+
+            saveBtn.disabled = false;
+        });
+
+        // The Clear button on the add form (also cancels an edit)
+        workoutForm.addEventListener("reset", function () {
+            stopEditing();
+            clearMessage(message);
+        });
+
+        // Fill the form with a workout so it can be changed
+        function startEdit(workout) {
+            editingId = workout.id;
+
+            document.getElementById("date").value = workout.date;
+            document.getElementById("exercise").value = workout.exercise;
+            document.getElementById("sets").value = workout.sets;
+            document.getElementById("reps").value = workout.reps;
+            document.getElementById("weight").value = workout.weight;
+
+            formHeading.textContent = "Edit Workout";
+            saveBtn.textContent = "Save Changes";
+            showMessage(message, "Editing " + workout.exercise + ". Change what you need, then press Save Changes.", true);
+
+            formHeading.scrollIntoView();
+        }
+
+        // ============================================================
+        // 10. DELETE
+        // ============================================================
+        async function deleteWorkout(workout) {
+            const sure = confirm("Delete " + workout.exercise + " from " + workout.date + "?");
+            if (sure === false) {
+                return;
+            }
+
+            try {
+                await db.collection("workouts").doc(workout.id).delete();
+                if (editingId === workout.id) {
+                    workoutForm.reset();
+                }
+                showMessage(message, "Workout deleted.", true);
+                await loadWorkouts();
+            } catch (error) {
+                console.error(error);
+                showMessage(message, "Could not delete the workout.", false);
+            }
+        }
+
+        // ============================================================
+        // 11. START THE APP
+        // ============================================================
+        loadWorkouts();
+    </script>
+
+</body>
+</html>
