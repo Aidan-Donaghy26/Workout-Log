@@ -30,7 +30,7 @@
             margin: 5px;
         }
 
-        /* flexbox: sections stack in a column */
+        /* flexbox, puts the stack in a column */
         main {
             display: flex;
             flex-direction: column;
@@ -51,7 +51,7 @@
             margin-top: 0px;
         }
 
-        /* forms: one column on small screens */
+        /* forms, one column on small screens */
         form {
             display: flex;
             flex-direction: column;
@@ -75,12 +75,11 @@
             font-size: 16px;
         }
 
-        /* no outline when typing */
         input:focus {
             outline: none;
         }
 
-        /* all buttons: black, green text, green outline */
+        /* all buttons are black, green text, green outline */
         button {
             background-color: black;
             color: #22c55e;
@@ -90,7 +89,7 @@
             cursor: pointer;
         }
 
-        /* flexbox: buttons side by side */
+        /* flexbox, buttons are SxS */
         .buttons {
             display: flex;
             flex-direction: row;
@@ -105,7 +104,6 @@
             margin: 0px 0px 10px 0px;
         }
 
-        /* feedback messages, hidden when empty */
         .message {
             margin: 10px 0px 0px 0px;
         }
@@ -114,7 +112,6 @@
             display: none;
         }
 
-        /* table scrolls sideways on small phones */
         .table-box {
             overflow-x: auto;
         }
@@ -142,7 +139,6 @@
             border-bottom: 1px solid #444444;
         }
 
-        /* smaller Edit and Delete buttons */
         td button {
             padding: 4px 10px;
             font-size: 14px;
@@ -154,7 +150,7 @@
             padding: 15px;
         }
 
-        /* MEDIA QUERY: 700px and wider puts the form boxes in two columns */
+        /* MEDIA QUERY, 700px and wider puts the form boxes in 2 columns */
         @media (min-width: 700px) {
             form {
                 flex-direction: row;
@@ -251,7 +247,7 @@
             <p id="searchMessage" class="message"></p>
         </section>
 
-        <!-- records -->
+        <!-- records table -->
         <section>
             <h2 id="listHeading">Recent Workouts</h2>
 
@@ -269,7 +265,6 @@
                         </tr>
                     </thead>
                     <tbody id="tableBody">
-                        <!-- rows come from JavaScript -->
                     </tbody>
                 </table>
             </div>
@@ -300,8 +295,6 @@
 
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
-
-        // helps Firestore work in Safari
         db.settings({ experimentalAutoDetectLongPolling: true });
 
         // variables
@@ -347,7 +340,7 @@
             return "";
         }
 
-        // get all workouts from firebase
+        // gets all workouts from firebase
         async function loadWorkouts() {
             emptyNote.textContent = "Loading workouts...";
             emptyNote.hidden = false;
@@ -404,7 +397,7 @@
             return results;
         }
 
-        // build the table
+        // builds da table
         function showTable(list) {
             tableBody.textContent = "";
 
@@ -456,7 +449,7 @@
             }
         }
 
-        // progress: oldest weight vs newest weight
+        // progress, oldest weight vs newest weight
         function showProgress() {
             progressBox.textContent = "";
 
@@ -475,7 +468,7 @@
             for (const name in groups) {
                 const list = groups[name];
 
-                // need two or more to compare
+                // needs two or more to compare
                 if (list.length < 2) {
                     continue;
                 }
@@ -513,7 +506,7 @@
             }
         }
 
-        // add or edit a workout
+        // add or edit any workouts
         workoutForm.addEventListener("submit", async function (event) {
             event.preventDefault();
 
@@ -529,7 +522,6 @@
                 return;
             }
 
-            // .value is a string so use Number()
             const workout = {
                 date: date,
                 exercise: exercise,
@@ -591,8 +583,6 @@
 
             try {
                 await db.collection("workouts").doc(workout.id).delete();
-
-                // stop editing if that one was open
                 if (editingId === workout.id) {
                     workoutForm.reset();
                 }
@@ -629,7 +619,7 @@
             showTable(getVisibleWorkouts());
         });
 
-        // start
+        // start the page
         loadWorkouts();
     </script>
 
