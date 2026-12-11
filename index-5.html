@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+</head>
+<body>
+
+    <h1>Workout Manager Log</h1>
+    <h2>Login</h2>
+
+    <form id="loginForm" novalidate>
+        <label for="email">Email</label><br>
+        <input type="email" id="email"><br><br>
+
+        <label for="password">Password</label><br>
+        <input type="password" id="password"><br><br>
+
+        <button type="submit">Log In</button>
+    </form>
+
+    <p id="message"></p>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+
+    <script>
+        // firebase setup
+        const firebaseConfig = {
+            apiKey: "AIzaSyAwPjaOlhzM4X7nG8R43N5o2tCNjEvWzgA",
+            authDomain: "workout-log-46358.firebaseapp.com",
+            projectId: "workout-log-46358",
+            storageBucket: "workout-log-46358.firebasestorage.app",
+            messagingSenderId: "49646053480",
+            appId: "1:49646053480:web:3b8e38dcd313e39686f3dd",
+            measurementId: "G-GB2SEW1HB6"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        const loginForm = document.getElementById("loginForm");
+        const message = document.getElementById("message");
+
+        // already logged in? go to the app
+        auth.onAuthStateChanged(function (user) {
+            if (user !== null) {
+                window.location.href = "workouts.html";
+            }
+        });
+
+        // log in
+        loginForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+
+            if (email === "" || password === "") {
+                message.textContent = "Please enter your email and password.";
+                return;
+            }
+
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                window.location.href = "workouts.html";
+            } catch (error) {
+                console.error(error);
+                message.textContent = "Wrong email or password.";
+            }
+        });
+    </script>
+
+</body>
+</html>
